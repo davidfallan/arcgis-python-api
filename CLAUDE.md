@@ -7,9 +7,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is the **content/documentation gallery** for the ArcGIS API for Python — **not** the source code of the `arcgis` library itself. It contains Jupyter notebooks (guides, samples, labs) plus the Esri-internal tooling that publishes those notebooks to ArcGIS Online (AGOL) organizations. The `arcgis` package is a third-party dependency here, consumed by the notebooks.
 
 Consequences of this:
-- Almost all "code" lives inside `.ipynb` notebooks. There is no build step and no application to run.
+- Almost all "code" lives inside `.ipynb` notebooks. There is no repo-wide build step, and most notebooks are not "run" so much as executed cell-by-cell against a live portal. (`.gitattributes` marks `*.ipynb` as `linguist-language=Python` so GitHub reports the repo as Python.)
 - There is no automated test suite for notebook content; correctness is verified by executing notebooks against a live GIS.
 - Changes are usually notebook edits reviewed by humans, following the notebook conventions below.
+- The **one genuinely runnable application** is the Azure Functions sample in `samples/devops_azure_functions/` (see below).
 
 ## Environment setup
 
@@ -61,6 +62,18 @@ New and edited notebooks must follow the checklist in `PULL_REQUEST_TEMPLATE.md`
 - **Formatting**: code is formatted with Jupyter Black.
 - If a notebook needs org setup/teardown, add it to `misc/setup.py` / `misc/teardown.py`. Staged portal items should be created under the `api_data_owner` account and fetched in-notebook via `gis.content.get(...)`.
 - Only re-run the cells you changed — avoid re-executing an entire notebook unless necessary, so diffs stay minimal.
+
+## The Azure Functions sample (only runnable app)
+
+`samples/devops_azure_functions/` is a standalone Azure Functions app (`function_app.py`, `host.json`, `requirements.txt` pinning `azure-functions` + `arcgis==2.4.1`). It has its own VS Code run/debug config (`.vscode/`), keyed to this subpath:
+
+```bash
+cd samples/devops_azure_functions
+python -m venv .venv && .venv/bin/python -m pip install -r requirements.txt
+func host start   # Azure Functions Core Tools; VS Code task "func: host start" does this
+```
+
+Debug via the "Attach to Python Functions" launch config (debugpy on port 9091). The recommended VS Code extensions (`ms-azuretools.vscode-azurefunctions`, `ms-python.python`) exist for this sample.
 
 ## Contribution / branch flow
 
